@@ -6,38 +6,42 @@ use Closure;
 use Filament\Forms;
 use App\Models\Role;
 use Filament\Tables;
-use Filament\Forms\Set;
-use Filament\Forms\Form;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 use Filament\Resources\Resource;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Toggle;
-use Filament\Forms\Components\Section;
+use Filament\Schemas\Components\Section;
 use Filament\Tables\Columns\TextColumn;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\SystemModules\ManageRole;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
-use Filament\Tables\Actions\ActionGroup;
+use Filament\Actions\ActionGroup;
 use Filament\Tables\Columns\ToggleColumn;
 use App\Filament\Resources\SystemModules\ManageRoleResource\Pages;
+use Filament\Schemas\Components\Grid;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 
 class ManageRoleResource extends Resource
 {
     protected static ?string $model = Role::class;
 
-    protected static ?string $navigationGroup = 'System Module';
+    protected static string|\UnitEnum|null $navigationGroup = 'System Module';
 
-    protected static ?string $navigationIcon = 'heroicon-o-tag';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-tag';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Grid::make(3)
+        return $schema->components([
+                Grid::make(3)
                     ->schema([
-                        Forms\Components\Card::make()
+                        Section::make()
                             ->columnSpan(2)
                             ->columns(2)
                             ->schema([
@@ -50,11 +54,11 @@ class ManageRoleResource extends Resource
                                 // TextInput::make('updated_at'),
                             ]),
 
-                        Forms\Components\Grid::make(1)
+                        Grid::make(1)
                                 ->columns(1)
                                 ->columnSpan(1)
                                 ->schema([
-                                    // Forms\Components\Card::make()
+                                    // Section::make()
                                     //     ->columnSpan(1)
                                     //     ->columns(1)
                                     //     ->schema([
@@ -90,15 +94,15 @@ class ManageRoleResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
+            ->recordActions([
                 ActionGroup::make([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+                ViewAction::make(),
+                EditAction::make(),
                 ])->icon('heroicon-m-ellipsis-horizontal')
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

@@ -5,43 +5,48 @@ namespace App\Filament\Resources\EmailSiteSetting;
 use Filament\Forms;
 use Filament\Tables;
 use App\Models\Setting;
-use Filament\Forms\Set;
-use Filament\Forms\Form;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 use Filament\Resources\Resource;
 use Illuminate\Support\HtmlString;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Section;
-use Filament\Tables\Actions\ActionGroup;
+use Filament\Schemas\Components\Section;
+use Filament\Actions\ActionGroup;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\EmailSiteSetting\EmailSettings;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\EmailSiteSetting\EmailSettingsResource\Pages;
 use App\Filament\Resources\EmailSiteSetting\EmailSettingsResource\RelationManagers;
+use Filament\Schemas\Components\Grid;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 
 class EmailSettingsResource extends Resource
 {
     protected static ?string $model = Setting::class;
 
-    protected static ?string $navigationGroup = 'Settings';
+    protected static string|\UnitEnum|null $navigationGroup = 'Settings';
 
     protected static ?string $navigationLabel = 'Email Settings';
 
-    protected static ?string $navigationIcon = 'heroicon-o-envelope-open';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-envelope-open';
 
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->where('slug', 'email-setting');
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
         $user_id = auth()->user()->id;
-        $data['form'] = $form->schema([
-                Forms\Components\Grid::make(3)
+        $data['form'] = $schema->components([
+                Grid::make(3)
                 ->schema([
-                    Forms\Components\Card::make()
+                    Section::make()
                         ->columnSpan(2)
                         ->columns(2)
                         ->schema([
@@ -54,7 +59,7 @@ class EmailSettingsResource extends Resource
                                         ->helperText(new HtmlString('Enter template <strong> Title</strong>'))
                                         ->placeholder('Enter mail Title')->rules('required')
                                         ->afterStateUpdated(fn(Set $set, ?string $state) => $set('slug', Str::slug($state)))
-                                        ->reactive()
+                                        ->live()
                                         ->required(),
                                     Forms\Components\TextInput::make('slug')
                                         ->required()->readonly(),
@@ -108,15 +113,15 @@ class EmailSettingsResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
+            ->recordActions([
                 ActionGroup::make([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+                ViewAction::make(),
+                EditAction::make(),
                 ])->icon('heroicon-m-ellipsis-horizontal')
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

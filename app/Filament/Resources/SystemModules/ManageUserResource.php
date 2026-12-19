@@ -8,30 +8,33 @@ use App\Models\User;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Form;
-use Filament\Forms\Set;
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Actions\ActionGroup;
+use Filament\Actions\ActionGroup;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
-use pxlrbt\FilamentExcel\Actions\Tables\ExportBulkAction;
+use pxlrbt\FilamentExcel\Actions\ExportBulkAction;
 use Rawilk\FilamentPasswordInput\Password;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 
 class ManageUserResource extends Resource
 {
     protected static ?string $model = User::class;
 
-    protected static ?string $navigationGroup = 'System Module';
+    protected static string|\UnitEnum|null $navigationGroup = 'System Module';
 
-    protected static ?string $navigationIcon = 'heroicon-o-user-group';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema->components([
                 TextInput::make('first_name')
                     ->live()
                     ->afterStateUpdated(fn(Set $set, ?string $state) => $set('name', Str::slug($state)))->required(),
@@ -45,15 +48,15 @@ class ManageUserResource extends Resource
                     ->label('Password')
                     ->required()
                     ->inlineSuffix()
-                    ->copyable()
-                    ->copyIconColor('warning')
-                    ->regeneratePasswordIconColor('primary')->hiddenOn('edit'),
+                    ->copyable(color: 'warning')
+                    ->regeneratePassword(color: 'primary')->hiddenOn('edit'),
                 // TextInput::make('confirm password')->label('Confirm Password')
                 //     ->password()
                 //     ->required()
                 //     ->confirmed()->hiddenOn('edit'),
                 TextInput::make('name')->required(),
                 FileUpload::make('profile')->image()
+                    ->visibility('public')
                     ->imageResizeMode('cover')
                     ->imageCropAspectRatio('16:9')
                     ->imageResizeTargetWidth('1920')
@@ -78,15 +81,15 @@ class ManageUserResource extends Resource
             ->filters([
 
             ])
-            ->actions([
+            ->recordActions([
                 ActionGroup::make([
-                    Tables\Actions\ViewAction::make(),
-                    Tables\Actions\EditAction::make(),
+                    ViewAction::make(),
+                    EditAction::make(),
                 ])->icon('heroicon-m-ellipsis-horizontal'),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                     ExportBulkAction::make(),
                 ]),
             ]);

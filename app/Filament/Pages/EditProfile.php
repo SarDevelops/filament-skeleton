@@ -4,43 +4,43 @@ namespace App\Filament\Pages;
 
 use Filament\Forms;
 use App\Models\Role;
-use Filament\Forms\Set;
-use Filament\Forms\Form;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
 use Filament\Pages\Page;
 use Illuminate\Support\Str;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Section;
-use Filament\Forms\Contracts\HasForms;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Schemas\Concerns\InteractsWithSchemas;
+use Filament\Support\Exceptions\Halt;
 
-class EditProfile extends Page implements HasForms
+class EditProfile extends Page implements HasSchemas
 {
-    use InteractsWithForms;
+    use InteractsWithSchemas;
 
     public ?array $data = [];
 
     public $record;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static string $view = 'filament.pages.edit-profile';
+    protected string $view = 'filament.pages.edit-profile';
 
     public function mount(): void
     {
         $this->form->fill(auth()->user()->attributesToArray());
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema->components([
                 
-                Forms\Components\Card::make()
+                Section::make()
                     ->columnSpan(2)
                     ->columns(2)
                     ->schema([
@@ -58,16 +58,19 @@ class EditProfile extends Page implements HasForms
                                 Select::make('role')
                                     ->label('Select Role')
                                     ->options(Role::all()->pluck('role_name', 'id'))
-                                    ->searchable()->required(),
+                                    ->searchable()->required()
+                                    // Users must not be able to change their own role.
+                                    ->disabled()->dehydrated(false),
                                 TextInput::make('name')->required(),
                             ]),
                         FileUpload::make('profile')->image()
+                    ->visibility('public')
                             ->imageResizeMode('cover')
                             ->imageCropAspectRatio('16:9')
                             ->imageResizeTargetWidth('1920')
                             ->imageResizeTargetHeight('1080')->required(),
                     ]),
-                // Forms\Components\Card::make()
+                // Section::make()
                 //     ->columnSpan(2)
                 //     ->columns(2)
                 //     ->schema([

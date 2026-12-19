@@ -7,10 +7,9 @@ use Filament\Panel;
 use Filament\Widgets;
 use Filament\PanelProvider;
 use Filament\Facades\Filament;
-use Filament\Navigation\MenuItem;
+use Filament\Actions\Action;
 use Filament\Support\Colors\Color;
 use App\Filament\Pages\EditProfile;
-use App\Livewire\CustomProfileUpdate;
 use App\Filament\Pages\ChangePassword;
 use Filament\Http\Middleware\Authenticate;
 use Illuminate\Session\Middleware\StartSession;
@@ -21,16 +20,11 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
-use App\Filament\Resources\Template\HeaderTemplateResource;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 
 
 class AdminPanelProvider extends PanelProvider
 {
-    protected $resources = [
-        HeaderTemplateResource::class,
-    ];
-
     public function panel(Panel $panel): Panel
     {
         return $panel
@@ -41,8 +35,8 @@ class AdminPanelProvider extends PanelProvider
             ->passwordReset()
             ->profile()
             ->userMenuItems([
-                'profile' => MenuItem::make()->url(fn (): string => EditProfile::getUrl()),
-                MenuItem::make()
+                'profile' => Action::make('profile')->url(fn (): string => EditProfile::getUrl()),
+                Action::make('change-password')
                 ->label('Change Password')
                 ->url(fn (): string => ChangePassword::getUrl())
                 ->icon('heroicon-o-key'),
@@ -77,12 +71,4 @@ class AdminPanelProvider extends PanelProvider
             ]);
     }
 
-    // public function boot()
-    // {
-
-    //     Filament::registerAdminPanel(function (Panel $panel) {
-    //         return $panel
-    //             ->domain(env('APP_URL'));
-    //     });
-    // }
 }

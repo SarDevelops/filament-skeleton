@@ -4,8 +4,8 @@ namespace App\Filament\Resources\Template;
 
 use Filament\Forms;
 use Filament\Tables;
-use Filament\Forms\Set;
-use Filament\Forms\Form;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 use App\Models\EmailTemplate;
@@ -15,37 +15,40 @@ use App\Models\Template\HeaderTemplate;
 use Filament\Forms\Components\KeyValue;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\TextInput;
-use Filament\Tables\Actions\ActionGroup;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\RichEditor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\Template\HeaderTemplateResource\Pages;
 use App\Filament\Resources\Template\HeaderTemplateResource\RelationManagers;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 
 class HeaderTemplateResource extends Resource
 {
     protected static ?string $model = EmailTemplate::class;
 
-    protected static ?string $navigationGroup = 'Templates';
+    protected static string|\UnitEnum|null $navigationGroup = 'Templates';
 
     protected static ?string $navigationLabel = 'Header Template';
 
-    protected static ?string $navigationIcon = 'heroicon-o-square-3-stack-3d';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-square-3-stack-3d';
 
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->where('slug','email-header');
     }
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema->components([
             //     TextInput::make('name')
             //     ->helperText(new HtmlString('Enter template <strong> Title</strong>'))
             //     ->placeholder('Enter mail Title')->rules('required')
             //     ->live()
             //     ->afterStateUpdated(fn (Set $set, ?string $state) => $set('slug', Str::slug($state)))
-            //     ->reactive()
+            //     ->live()
             //     ->required(),
 
             // TextInput::make('slug')
@@ -95,15 +98,15 @@ class HeaderTemplateResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
+            ->recordActions([
                 ActionGroup::make([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+                ViewAction::make(),
+                EditAction::make(),
                 ])->icon('heroicon-m-ellipsis-horizontal')
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

@@ -17,3 +17,6 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+/bootstrap/cache/filament
+/public/css/filament
+/public/js/filament
