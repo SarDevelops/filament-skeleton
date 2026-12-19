@@ -4,37 +4,41 @@ namespace App\Filament\Resources\SystemModules;
 
 use Filament\Forms;
 use Filament\Tables;
-use Filament\Forms\Set;
-use Filament\Forms\Form;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 use Filament\Resources\Resource;
 use App\Models\RolePermissionModule;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Forms\Components\TextInput;
-use Filament\Tables\Actions\ActionGroup;
+use Filament\Actions\ActionGroup;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use App\Filament\Resources\SystemModules\ManageRolePermissionModuleResource\Pages;
 use App\Filament\Resources\SystemModules\ManageRolePermissionModuleResource\RelationManagers;
+use Filament\Schemas\Components\Grid;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 
 class ManageRolePermissionModuleResource extends Resource
 {
     protected static ?string $model = RolePermissionModule::class;
 
-    protected static ?string $navigationGroup = 'System Module';
+    protected static string|\UnitEnum|null $navigationGroup = 'System Module';
 
     protected static ?string $navigationLabel = 'Modules';
 
-    protected static ?string $navigationIcon = 'heroicon-o-wallet';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-wallet';
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Grid::make(1)
+        return $schema->components([
+                Grid::make(1)
                 ->columns(1)
-                ->columnSpan(0.5)
+                
                 ->schema([
                     TextInput::make('module_name')
                         ->label('Module Name')                        ->live()
@@ -57,15 +61,15 @@ class ManageRolePermissionModuleResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
+            ->recordActions([
                 ActionGroup::make([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+                ViewAction::make(),
+                EditAction::make(),
                 ])->icon('heroicon-m-ellipsis-horizontal')
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

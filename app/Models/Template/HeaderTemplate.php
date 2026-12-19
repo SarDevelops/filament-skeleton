@@ -31,8 +31,4 @@ class HeaderTemplate extends Model
         return $query->where('slug', 'email-header');
     }
 
-    public function index(): Query
-    {
-        return $this->query()->where('slug', 'email-template');
-    }
 }

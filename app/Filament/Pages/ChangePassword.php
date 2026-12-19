@@ -3,40 +3,40 @@
 namespace App\Filament\Pages;
 
 use Filament\Forms;
-use Filament\Forms\Form;
+use Filament\Schemas\Schema;
 use Filament\Pages\Page;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Section;
-use Filament\Forms\Contracts\HasForms;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Rawilk\FilamentPasswordInput\Password;
-use App\Filament\PasswordAction;
-use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Schemas\Concerns\InteractsWithSchemas;
+use Filament\Schemas\Components\Grid;
+use Filament\Support\Exceptions\Halt;
 
-class ChangePassword extends Page implements HasForms
+class ChangePassword extends Page implements HasSchemas
 {
 
-    use InteractsWithForms;
+    use InteractsWithSchemas;
 
     public ?array $data = [];
 
     public $record;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static string $view = 'filament.pages.change-password';
+    protected string $view = 'filament.pages.change-password';
 
     public function mount(): void
     {
         $this->form->fill();
     }
 
-    public function form(Form $form): Form
+    public function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Grid::make(1)
+        return $schema->components([
+                Grid::make(1)
                 ->columns(1)
                 ->columnSpan(1)
                     ->schema([
@@ -44,6 +44,7 @@ class ChangePassword extends Page implements HasForms
                             ->schema([
                                 Password::make('password')
                                     ->label('New Password')
+                                    ->required()
                                     ->regeneratePassword(),
                             ])->columns(2),
                             // PasswordAction::make('secure_action')->action('enableTwoFactor')->icon('heroicon-s-shield-check')
